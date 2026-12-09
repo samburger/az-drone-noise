@@ -43,6 +43,13 @@
   #searchResults li.active{background:#e8f0fe}
   #searchResults li.msg{color:#777;cursor:default}
   #searchResults .hint{color:#999;font-size:11px;margin-left:6px}
+  #intro { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 0; border: 0; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,0.35); color: #222; }
+  #intro::backdrop { background: rgba(0,0,0,0.45); }
+  #intro > div { padding: 18px 20px 16px; font-size: 14px; line-height: 1.5; }
+  #intro h2 { font-size: 17px; margin: 0 0 10px; }
+  #intro p { margin: 0 0 10px; }
+  #intro .actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+  #introClose { font: inherit; font-weight: 600; padding: 6px 16px; border: 0; border-radius: 6px; background: #1f6feb; color: #fff; cursor: pointer; }
   @media (max-height: 500px) and (orientation: landscape) {
     #sidebar { width: 300px; flex-basis: 300px; }
   }
@@ -63,7 +70,7 @@
 <body>
 <div id="sidebar">
   <h1>MK30 drone noise — Amazon BDL3, North Haven CT</h1>
-  <div class="note"><a href="methodology.html" target="_blank" rel="noopener">Methodology &amp; sources</a> · <a href="https://github.com/samburger/az-drone-noise/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map error</a></div>
+  <div class="note"><a href="#" id="introLink">What is this?</a> · <a href="methodology.html" target="_blank" rel="noopener">Methodology &amp; sources</a> · <a href="https://github.com/samburger/az-drone-noise/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map error</a></div>
   <div id="searchBox"><input id="search" type="search" placeholder="Search an address…" autocomplete="off" spellcheck="false" aria-label="Search address" aria-controls="searchResults"><ul id="searchResults" role="listbox" hidden></ul></div>
   <div id="locationPanel"></div>
   <div id="settings"></div>
@@ -97,6 +104,15 @@
     <canvas id="chart" height="110"></canvas>
   </div>
 </div>
+<dialog id="intro" aria-labelledby="introTitle">
+  <div>
+    <h2 id="introTitle">What would 1,000 drone deliveries a day sound like?</h2>
+    <p>This site simulates what a single day of Amazon's proposed 1,000 drone delivery flights per day might look like. The flight paths are random, with destinations weighted to areas with more population.</p>
+    <p>Parameters like how noisy the drones are, their flight profiles, and how long they spend dropping off a package all come from Amazon's FAA filings. You can read the <a href="methodology.html" target="_blank" rel="noopener">full methodology here</a>.</p>
+    <p>Click the <b>▶ Play</b> button on the timeline below to start simulating flights. Search for an address, or click anywhere on the map, to see the noise profile at that spot over a random simulated day.</p>
+    <div class="actions"><button id="introClose" type="button" autofocus>Got it</button></div>
+  </div>
+</dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/homes.js"></script>
 <script src="noise.js"></script>

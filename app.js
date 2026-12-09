@@ -957,6 +957,22 @@
     requestAnimationFrame(frame);
   }
 
+  // ------------------------------------------------------------------ intro
+  // First-visit explainer; "What is this?" reopens it. Storage can throw
+  // (disabled cookies, some private modes): then the intro shows every visit.
+  var elIntro = $('intro');
+  var INTRO_KEY = 'mk30-intro-seen';
+  function introSeen() {
+    try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return false; }
+  }
+  elIntro.addEventListener('close', function () {
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* not persisted */ }
+  });
+  $('introClose').addEventListener('click', function () { elIntro.close(); });
+  // A click on the dialog element itself (not its inner div) is a backdrop click.
+  elIntro.addEventListener('click', function (e) { if (e.target === elIntro) elIntro.close(); });
+  $('introLink').addEventListener('click', function (e) { e.preventDefault(); elIntro.showModal(); });
+
   // ------------------------------------------------------------------ start
   renderSettings();
   var resetBtn = $('resetBtn');
@@ -974,6 +990,7 @@
     scrub.disabled = true;
   }
   rebuild();
+  if (!homesMissing && !introSeen()) elIntro.showModal();
   if (sched) tSim = sched.windowStart, scrub.value = tSim;
   requestAnimationFrame(frame);
 })();
