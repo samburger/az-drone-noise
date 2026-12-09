@@ -143,7 +143,7 @@
         if (pr.type === 'range') {
           var rng = el('input', { type: 'range', min: pr.min, max: pr.max, step: pr.step, id: 'p_' + pr.key });
           rng.style.flex = '1';
-          var num = el('input', { type: 'number', min: pr.min, max: pr.max, step: pr.step });
+          var num = el('input', { type: 'number', inputmode: 'decimal', min: pr.min, max: pr.max, step: pr.step });
           num.style.width = '5.5em';
           rng.value = num.value = pr.def;
           rng.addEventListener('input', function () {
@@ -187,7 +187,7 @@
           ctrl.appendChild(sel);
           list.push(sel);
         } else if (pr.type === 'int') {
-          var ni = el('input', { type: 'number', step: 1, id: 'p_' + pr.key });
+          var ni = el('input', { type: 'number', inputmode: 'decimal', step: 1, id: 'p_' + pr.key });
           ni.style.width = '7em';
           ni.value = pr.def;
           ni.addEventListener('input', function () {
@@ -244,7 +244,17 @@
 
   // -------------------------------------------------------------------- map
   var map = L.map('map', { zoomAnimation: false, preferCanvas: true });
-  map.attributionControl.setPosition('topright'); // bottom-right sits under #playbar; attribution must stay visible
+  // Phone: #playbar sits below the map, so bottom-right is free (topright wrapped to 2 full-width lines at 390 px and
+  // covered the zoom-in button). Desktop: bottom-right sits under the floating #playbar, so keep it top-right.
+  var phoneMq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+  function placeAttribution() {
+    map.attributionControl.setPosition(phoneMq && phoneMq.matches ? 'bottomright' : 'topright');
+  }
+  placeAttribution();
+  if (phoneMq) {
+    if (phoneMq.addEventListener) phoneMq.addEventListener('change', placeAttribution);
+    else phoneMq.addListener(placeAttribution);
+  }
   L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
     subdomains: 'abc',
     maxZoom: 19,
@@ -300,7 +310,10 @@
   }
 
   map.on('move zoom resize', function (e) {
-    if (e.type === 'resize') sizeCanvases();
+    if (e.type === 'resize') {
+      sizeCanvases();
+      if (receiver) { renderChartStatic(); drawChartFrame(); }
+    }
     drawHomes();
   });
 
@@ -425,6 +438,13 @@
     renderChartStatic();
   }
 
+  // Phone: scroll the #sidebar (the only scroll container) so elm's top meets the sidebar top.
+  // Not scrollIntoView: it can scroll the overflow-hidden page.
+  function scrollSidebarTo(elm) {
+    var sb = document.getElementById('sidebar');
+    sb.scrollTop += elm.getBoundingClientRect().top - sb.getBoundingClientRect().top;
+  }
+
   function setReceiver(lat, lon, label) {
     var xy = toXY(lat, lon);
     receiver = { lat: lat, lon: lon, x: xy[0], y: xy[1], label: label || null };
@@ -433,6 +453,7 @@
     chart.style.display = 'block';
     runAnalysis();
     renderLocation();
+    if (phoneMq && phoneMq.matches) scrollSidebarTo(elLocation);
   }
 
   function clearReceiver() {
@@ -606,9 +627,15 @@
     setReceiver(r.lat, r.lon, r.label);
     elSearch.value = r.label;
     hideResults();
+    elSearch.blur();
   }
 
-  elSearch.addEventListener('focus', function () { loadAddresses(); runSearch(); });
+  elSearch.addEventListener('focus', function () {
+    // Phone: the panel is ~127 px tall with the chart open; put the input at its top so the results list is visible.
+    if (phoneMq && phoneMq.matches) scrollSidebarTo($('searchBox'));
+    loadAddresses();
+    runSearch();
+  });
   elSearch.addEventListener('input', function () { loadAddresses(); runSearch(); });
   elSearch.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -636,25 +663,27 @@
 
   // ------------------------------------------------------------------ chart
   var chartBars = document.createElement('canvas');
-  var CH_H = 110, CH_MIN = 20, CH_MAX = 95;
+  var CH_MIN = 20, CH_MAX = 95;
+  var chH = 0; // chart height (CSS px) at last render; CSS owns the height
   chart.style.width = '100%';
-  chart.style.height = CH_H + 'px';
   chart.style.display = 'none';
   chart.style.cursor = 'pointer';
 
-  function chartY(db) { return CH_H - (db - CH_MIN) / (CH_MAX - CH_MIN) * CH_H; }
+  function chartY(db) { return chH - (db - CH_MIN) / (CH_MAX - CH_MIN) * chH; }
 
   function renderChartStatic() {
     var w = chart.clientWidth;
-    if (!w) return;
+    var h = chart.clientHeight;
+    if (!w || !h) return;
+    chH = h;
     var cd = window.devicePixelRatio || 1;
     chart.width = chartBars.width = Math.round(w * cd);
-    chart.height = chartBars.height = Math.round(CH_H * cd);
+    chart.height = chartBars.height = Math.round(h * cd);
     var c = chartBars.getContext('2d');
     c.setTransform(cd, 0, 0, cd, 0, 0);
-    c.clearRect(0, 0, w, CH_H);
+    c.clearRect(0, 0, w, h);
     c.fillStyle = '#fafbfc';
-    c.fillRect(0, 0, w, CH_H);
+    c.fillRect(0, 0, w, h);
     if (!analysis || !sched) return;
     var amb = p.ambientDb;
     var energy = analysis.energy;
@@ -669,7 +698,7 @@
       if (db <= CH_MIN) continue;
       var y = Math.max(0, chartY(db));
       c.fillStyle = levelColor(db, amb);
-      c.fillRect(i, y, 1, CH_H - y);
+      c.fillRect(i, y, 1, h - y);
     }
     // Gridlines at 55 / 65.
     c.lineWidth = 1;
@@ -694,8 +723,8 @@
     var ws = sched.windowStart, we = sched.windowEnd;
     for (var hh = Math.ceil(ws / 10800) * 10800; hh <= we; hh += 10800) {
       var hx = (hh - ws) / (we - ws) * w;
-      c.fillRect(hx, CH_H - 4, 1, 4);
-      c.fillText(fmtHM(hh), Math.min(w - 28, hx + 2), CH_H - 2);
+      c.fillRect(hx, h - 4, 1, 4);
+      c.fillText(fmtHM(hh), Math.min(w - 28, hx + 2), h - 2);
     }
   }
 
@@ -710,18 +739,31 @@
     var x = (tSim - sched.windowStart) / (sched.windowEnd - sched.windowStart) * w;
     c.setTransform(cd, 0, 0, cd, 0, 0);
     c.fillStyle = '#111';
-    c.fillRect(Math.round(x) - 0.5, 0, 1.5, CH_H);
+    c.fillRect(Math.round(x) - 0.5, 0, 1.5, chart.height / cd);
   }
 
-  chart.addEventListener('click', function (e) {
+  function seekChart(clientX) {
     if (!sched) return;
     var rect = chart.getBoundingClientRect();
-    var frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    var frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     tSim = sched.windowStart + frac * (sched.windowEnd - sched.windowStart);
     scrub.value = tSim;
-  });
+  }
 
-  window.addEventListener('resize', function () { if (receiver) renderChartStatic(); });
+  var chartDragging = false;
+  chart.addEventListener('pointerdown', function (e) {
+    chartDragging = true;
+    chart.setPointerCapture(e.pointerId);
+    seekChart(e.clientX);
+    e.preventDefault();
+  });
+  chart.addEventListener('pointermove', function (e) {
+    if (chartDragging) seekChart(e.clientX);
+  });
+  function endChartDrag() { chartDragging = false; }
+  chart.addEventListener('pointerup', endChartDrag);
+  chart.addEventListener('pointercancel', endChartDrag);
+  chart.addEventListener('lostpointercapture', endChartDrag);
 
   // --------------------------------------------------------------- playback
   if (speedSel && !speedSel.options.length) {

@@ -12,13 +12,14 @@
   #sidebar h1 { font-size: 16px; margin: 0 0 10px; }
   #sidebar h2 { font-size: 14px; margin: 12px 0 6px; }
   #mapWrap { position: relative; flex: 1 1 auto; min-width: 0; }
+  #mapArea { position: absolute; inset: 0; }
   #map { position: absolute; inset: 0; }
   #homesCanvas, #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 450; }
   #playbar { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1000; background: rgba(255,255,255,0.93); border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,0.3); padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: auto; }
   #playBtn { min-width: 64px; }
   #scrub { flex: 1 1 200px; }
   #clock { font: bold 15px ui-monospace, monospace; min-width: 48px; }
-  #chart { display: none; width: 100%; height: 110px; flex-basis: 100%; cursor: crosshair; }
+  #chart { display: none; width: 100%; height: 110px; flex-basis: 100%; cursor: crosshair; touch-action: none; }
   #error { display: none; position: absolute; top: 10px; left: 60px; right: 60px; z-index: 1100; background: #fde2e1; color: #8a1c1c; border: 1px solid #e5a3a0; border-radius: 4px; padding: 8px 12px; font-weight: 600; }
   #settings details { margin: 6px 0; border: 1px solid #e3e3e3; border-radius: 4px; padding: 4px 8px; background: #fff; }
   #settings summary { font-weight: 600; cursor: pointer; }
@@ -42,6 +43,21 @@
   #searchResults li.active{background:#e8f0fe}
   #searchResults li.msg{color:#777;cursor:default}
   #searchResults .hint{color:#999;font-size:11px;margin-left:6px}
+  @media (max-height: 500px) and (orientation: landscape) {
+    #sidebar { width: 300px; flex-basis: 300px; }
+  }
+  @media (max-width: 700px) {
+    body { flex-direction: column; height: 100vh; height: 100dvh; }
+    #mapWrap { order: 1; flex: 0 0 auto; display: flex; flex-direction: column; }
+    #mapArea { position: relative; height: 55vh; height: 55dvh; }
+    #playbar { position: static; border-radius: 0; box-shadow: none; }
+    #sidebar { order: 2; width: auto; flex: 1 1 auto; min-height: 0; overflow-y: auto; border-right: 0; border-top: 1px solid #ddd; }
+    input, select, button { font-size: 16px; }
+    #search { font-size: 16px; }
+    #playBtn, #speedSel, #clearBtn, #resetBtn { min-height: 40px; }
+    input[type=range] { height: 28px; }
+    #chart { height: 80px; }
+  }
 </style>
 </head>
 <body>
@@ -59,10 +75,12 @@
   </details>
 </div>
 <div id="mapWrap">
-  <div id="map"></div>
-  <canvas id="homesCanvas"></canvas>
-  <canvas id="fxCanvas"></canvas>
-  <div id="error"></div>
+  <div id="mapArea">
+    <div id="map"></div>
+    <canvas id="homesCanvas"></canvas>
+    <canvas id="fxCanvas"></canvas>
+    <div id="error"></div>
+  </div>
   <div id="playbar">
     <button id="playBtn" type="button">▶ Play</button>
     <select id="speedSel">
