@@ -47,10 +47,16 @@
 <body>
 <div id="sidebar">
   <h1>MK30 drone noise — Amazon BDL3, North Haven CT</h1>
+  <div class="note"><a href="methodology.html" target="_blank" rel="noopener">Methodology &amp; sources</a> · <a href="https://github.com/samburger/az-drone-noise/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map error</a></div>
   <div id="searchBox"><input id="search" type="search" placeholder="Search an address…" autocomplete="off" spellcheck="false" aria-label="Search address" aria-controls="searchResults"><ul id="searchResults" role="listbox" hidden></ul></div>
   <div id="locationPanel"></div>
   <div id="settings"></div>
   <button id="resetBtn" type="button">Reset to FAA/Amazon defaults</button>
+  <details id="about">
+    <summary>About the model</summary>
+    <p>Ground noise from each simulated flight is computed with a propagation model calibrated to FAA measurements of the MK30 (Appendix E, Pendleton OR). Destinations are OSM homes weighted by 2020 Census population; routes and launch times are schematic.</p>
+    <p><a href="methodology.html" target="_blank" rel="noopener">Full methodology, rationale and sources →</a></p>
+  </details>
 </div>
 <div id="mapWrap">
   <div id="map"></div>
