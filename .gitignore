@@ -2,3 +2,5 @@ CONVO.html
 __pycache__/
 *.part
 *.jsonl
+*.md
+!data/LICENSE.md

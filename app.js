@@ -244,10 +244,11 @@
 
   // -------------------------------------------------------------------- map
   var map = L.map('map', { zoomAnimation: false, preferCanvas: true });
+  map.attributionControl.setPosition('topright'); // bottom-right sits under #playbar; attribution must stay visible
   L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
     subdomains: 'abc',
     maxZoom: 19,
-    attribution: '© OpenStreetMap contributors, tiles HOT/OSM France'
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · tiles style by <a href="https://www.hotosm.org/" target="_blank" rel="noopener">HOT</a>, hosted by <a href="https://openstreetmap.fr/" target="_blank" rel="noopener">OSM France</a>'
   }).addTo(map);
   var serviceCircle = L.circle(PAD, {
     radius: vals.serviceRadiusMi * 1609.344,
