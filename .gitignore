@@ -4,3 +4,4 @@ __pycache__/
 *.jsonl
 *.md
 !data/LICENSE.md
+!README.md
